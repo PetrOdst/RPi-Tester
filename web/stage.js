@@ -31,14 +31,47 @@ function saveStage() {
   stageState.saved = true;
 }
 
+function openStageKeyboard(target) {
+  const dialog = document.getElementById("text-dialog");
+  if (dialog.open) return;
+  const value = document.getElementById("text-value");
+  const keys = document.getElementById("text-keys");
+  const original = target.value;
+  value.value = target.value;
+  keys.replaceChildren();
+  ["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM-_"].forEach((row) => {
+    const line = document.createElement("div"); line.className = "text-key-row";
+    [...row].forEach((character) => {
+      const key = stageButton(character, "text-key");
+      key.addEventListener("click", () => { value.value += character; value.dispatchEvent(new Event("input")); value.focus(); });
+      line.append(key);
+    });
+    keys.append(line);
+  });
+  const actions = document.createElement("div"); actions.className = "text-key-actions";
+  const backspace = stageButton("⌫", "text-key wide");
+  backspace.addEventListener("click", () => { value.value = value.value.slice(0, -1); value.dispatchEvent(new Event("input")); value.focus(); });
+  const space = stageButton("Mezera", "text-key wider");
+  space.addEventListener("click", () => { value.value += " "; value.dispatchEvent(new Event("input")); value.focus(); });
+  actions.append(backspace, space); keys.append(actions);
+  const sync = (text) => { target.value = text; target.dispatchEvent(new Event("input", {bubbles: true})); };
+  const updateTarget = () => sync(value.value);
+  value.addEventListener("input", updateTarget);
+  document.getElementById("text-clear").onclick = () => { value.value = ""; value.dispatchEvent(new Event("input")); value.focus(); };
+  document.getElementById("text-cancel").onclick = () => { sync(original); dialog.close(); };
+  document.getElementById("text-save").onclick = () => { sync(value.value); dialog.close(); };
+  dialog.addEventListener("close", () => value.removeEventListener("input", updateTarget), {once: true});
+  dialog.showModal(); value.focus();
+}
+
 function renderStageSetup() {
-  stageWizard.append(stageText("h3", "Enter stage name"), stageText("p", "Give this stage a unique name. The name will be used for the report and configuration file."));
-  const input = document.createElement("input"); input.className = "text-input"; input.type = "text"; input.autocomplete = "off";
+  const input = document.createElement("input"); input.className = "text-input"; input.type = "text"; input.inputMode = "none"; input.autocomplete = "off";
   input.placeholder = "e.g. 8MT175V-X01"; input.value = stageState.name;
   const next = stageButton("Continue", "primary-button"); next.disabled = !input.value.trim();
   input.addEventListener("input", () => { stageState.name = input.value; next.disabled = !input.value.trim(); });
-  stageWizard.append(input, stageCard("Operator note", "Use the identifier printed on the stage or its work order."));
-  const footer = stageFooter(false); next.addEventListener("click", stageNext); footer.append(next); stageWizard.append(footer); input.focus();
+  input.addEventListener("focus", () => { if (!document.getElementById("text-dialog").open) openStageKeyboard(input); });
+  stageWizard.append(input);
+  const footer = stageFooter(false); next.addEventListener("click", stageNext); footer.append(next); stageWizard.append(footer);
 }
 function renderStageType() {
   stageWizard.append(stageText("h3", "Select device type"), stageText("p", "Choose the stage family that best matches the connected device."));

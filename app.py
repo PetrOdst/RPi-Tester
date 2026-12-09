@@ -16,7 +16,8 @@ ASSETS = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/cs
           "/assets/linear-stage-rotation-play-once.gif": ("assets/linear-stage-rotation-play-once.gif", "image/gif"),
           "/assets/linear-stage-blueprint%20LS.png": ("assets/linear-stage-blueprint LS.png", "image/png"),
           "/assets/linear-stage-blueprint%20direction.png": ("assets/linear-stage-blueprint direction.png", "image/png"),
-          "/assets/tape-drive-blueprint.png": ("assets/tape-drive-blueprint.png", "image/png")}
+          "/assets/tape-drive-blueprint.png": ("assets/tape-drive-blueprint.png", "image/png"),
+          "/assets/rpi-tester-logo.png": ("assets/rpi-tester-logo.png", "image/png")}
 
 
 def attribute(path):

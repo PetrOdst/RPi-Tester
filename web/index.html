@@ -24,7 +24,7 @@
       </div>
     </section>
     <aside class="stop-zone">
-      <h1>RPi<br>Tester</h1>
+      <img class="brand-logo" src="/assets/rpi-tester-logo.png" alt="RPi Tester">
       <button id="emergency-stop" type="button" class="emergency-stop" aria-label="Nouzové zastavení náhledu">
         <span>STOP</span><small>NOUZOVÉ</small>
       </button>
@@ -102,6 +102,18 @@
       <footer>
         <button value="cancel">Zrušit</button>
         <button value="save">Hotovo</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="text-dialog" aria-labelledby="text-label">
+    <form method="dialog" id="text-form">
+      <label id="text-label" for="text-value">Název stage</label>
+      <input id="text-value" type="text" inputmode="none" autocomplete="off">
+      <div id="text-keys" class="text-keys" aria-label="Dotyková klávesnice"></div>
+      <footer>
+        <button type="button" id="text-cancel">Zrušit</button>
+        <button type="button" id="text-clear">Vymazat</button>
+        <button type="button" id="text-save">Hotovo</button>
       </footer>
     </form>
   </dialog>

@@ -13,6 +13,7 @@ main { height: 320px; padding: 6px; display: grid; grid-template-columns: 220px 
 aside, section { border: 1px solid var(--line); border-radius: 3px 20px 3px 3px; background: #0c202a; padding: 8px; }
 aside, section { display: flex; flex-direction: column; min-height: 0; }
 h1 { margin: 0; color: var(--accent); font: 650 25px system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.brand-logo { display: block; width: 100%; max-height: 86px; object-fit: contain; object-position: center; margin: 0 auto; }
 h2 { margin: 0 0 8px; font: 640 22px system-ui, sans-serif; }
 button { min-height: 40px; padding: 3px 12px; font: inherit; color: var(--accent); background: #10373c; border: 1px solid var(--line); border-radius: 2px 9px 2px 2px; cursor: pointer; }
 button:disabled { opacity: .5; }
@@ -145,6 +146,15 @@ aside button + button { margin-top: 6px; }
 .number-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .number-keys button, #number-dialog footer button { min-height: 32px; }
 #log-status { align-self: center; color: #a7c7cb; }
+#text-dialog { width: min(620px, 96vw); color: inherit; background: #102b34; border: 1px solid var(--accent); border-radius: 3px 16px 3px 3px; padding: 10px; }
+#text-dialog::backdrop { background: #041019ce; }
+#text-form { display: grid; gap: 7px; }
+#text-value { width: 100%; min-height: 38px; padding: 6px 10px; color: var(--accent); background: #07151e; border: 1px solid var(--accent); font: inherit; }
+#text-keys { display: grid; gap: 5px; }
+.text-key-row, .text-key-actions { display: flex; gap: 5px; }
+.text-key { flex: 1; min-width: 0; min-height: 36px; padding: 3px; }
+.text-key.wider { flex: 3; }
+#text-form footer { justify-content: flex-end; flex-wrap: wrap; }
 
 .stage-screen, .mode-select { grid-column: 2; grid-row: 1; height: auto; min-height: 0; }
 .stage-top-actions { display: flex; align-items: start; gap: 8px; }
