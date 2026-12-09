@@ -5,7 +5,7 @@ const tapeScreens = () => document.querySelectorAll("#operation, #inventory, #ha
 function showMode(mode) {
   application.classList.add("running");
   byId("mode-select").hidden = true;
-  tapeScreens().forEach((node) => { node.hidden = mode !== "tape"; });
+  tapeScreens().forEach((node) => { node.hidden = node.classList.contains("stop-zone") ? false : mode !== "tape"; });
   byId("stage").hidden = mode !== "stage";
   if (mode === "tape") openScreen("operation");
   if (mode === "stage") window.renderStage?.();
