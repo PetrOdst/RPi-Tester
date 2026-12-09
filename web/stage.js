@@ -69,7 +69,7 @@ function renderStageSetup() {
   input.placeholder = "e.g. 8MT175V-X01"; input.value = stageState.name;
   const next = stageButton("Continue", "primary-button"); next.disabled = !input.value.trim();
   input.addEventListener("input", () => { stageState.name = input.value; next.disabled = !input.value.trim(); });
-  input.addEventListener("focus", () => { if (!document.getElementById("text-dialog").open) openStageKeyboard(input); });
+  input.addEventListener("click", () => openStageKeyboard(input));
   stageWizard.append(input);
   const footer = stageFooter(false); next.addEventListener("click", stageNext); footer.append(next); stageWizard.append(footer);
 }
