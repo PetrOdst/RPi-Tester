@@ -1,0 +1,29 @@
+#!/bin/sh
+
+output=$(wlr-randr | awk '$1 ~ /^DSI-/ { print $1; exit }')
+if [ -n "$output" ]; then
+    rotation=270
+    if [ -r /etc/rpi-tester/rotation ]; then
+        read -r rotation </etc/rpi-tester/rotation
+    fi
+    if wlr-randr --output "$output" --on --transform "$rotation"; then
+        printf 'Kiosk: %s rotation set to %s degrees.\n' "$output" "$rotation"
+    else
+        printf 'Kiosk: failed to rotate %s to %s degrees.\n' "$output" "$rotation" >&2
+    fi
+    swayidle -C /dev/null -w timeout 180 "wlopm --off $output" resume "wlopm --on $output" &
+    idle_pid=$!
+    trap 'kill "$idle_pid" 2>/dev/null || true' EXIT
+else
+    echo 'Kiosk: no DSI output found for rotation.' >&2
+    wlr-randr >&2
+fi
+
+url=http://127.0.0.1:8091
+while true; do
+    until curl -fsS --noproxy '*' "$url/api/state" >/dev/null; do sleep 2; done
+    chromium --ozone-platform=wayland --kiosk --no-first-run \
+        --no-default-browser-check --disable-session-crashed-bubble \
+        --user-data-dir="$HOME/.config/rpi-tester/chromium" "$url"
+    sleep 3
+done

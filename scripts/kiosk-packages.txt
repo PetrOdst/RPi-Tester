@@ -1,0 +1,11 @@
+ca-certificates
+curl
+python3
+chromium
+labwc
+dbus-user-session
+libpam-systemd
+wlr-randr
+swayidle
+wlopm
+gpiod

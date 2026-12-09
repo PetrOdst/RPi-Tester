@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <keyboard>
+    <keybind key="W-Return"><action name="None" /></keybind>
+  </keyboard>
+</labwc_config>

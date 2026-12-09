@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+*.log
+.env
+offline/
+*.bundle
+*-offline-arm64.tar.gz

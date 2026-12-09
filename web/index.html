@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RPi Tester</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+  <script defer src="/hardware.js"></script>
+  <script defer src="/stage.js"></script>
+</head>
+<body>
+  <main>
+    <section id="mode-select" class="mode-select" aria-labelledby="mode-title">
+      <p class="eyebrow">RPI / DIAGNOSTICS</p>
+      <h1 id="mode-title">RPi Tester</h1>
+      <p>Vyberte, co chcete na tomto zařízení provést.</p>
+      <div class="mode-grid">
+        <button id="choose-tape" class="mode-card" type="button">
+          <strong>Tape Drive</strong><small>Prohlédnout a diagnostikovat páskové jednotky</small>
+        </button>
+        <button id="choose-stage" class="mode-card" type="button">
+          <strong>Stage Tester</strong><small>Provést průvodce testem lineární, rotační nebo iris stage</small>
+        </button>
+      </div>
+    </section>
+    <aside class="stop-zone">
+      <h1>RPi<br>Tester</h1>
+      <button id="emergency-stop" type="button" class="emergency-stop" aria-label="Nouzové zastavení náhledu">
+        <span>STOP</span><small>NOUZOVÉ</small>
+      </button>
+      <button id="reset-stop" type="button" class="resume-button" disabled>Resume</button>
+    </aside>
+    <section id="operation" aria-labelledby="operation-title">
+      <header class="hardware-heading"><h2 id="operation-title">Ovládání</h2><small>Režim návrhu · bez pohybu motorů</small>
+        <div class="operation-actions">
+          <small id="log-status" role="status"></small>
+          <button id="write-log" type="button">Log</button>
+          <button id="drive-list" type="button">Přehled jednotek</button>
+        </div>
+      </header>
+      <div class="instrument-panel">
+        <div class="instrument">
+          <h3>Rychlost</h3>
+          <div class="readout"><output id="motor-speed">—</output></div>
+          <small>Telemetrie kontroléru 1 nedostupná</small>
+        </div>
+        <div class="instrument">
+          <h3>Potenciometr</h3>
+          <div class="readout" id="pot-dial"><output id="operation-pot">—</output></div>
+          <small id="operation-pot-label">Čeká na kalibraci</small>
+        </div>
+        <label class="instrument slider">
+          <span>Rychlost</span>
+          <div class="energy-track"><span class="energy-level" aria-hidden="true"></span>
+            <input id="speed-setpoint" type="range" min="0" max="100" step="1" value="0">
+          </div>
+          <output for="speed-setpoint" id="speed-setpoint-value">0 %</output>
+          <small>Kontrolér 1</small>
+        </label>
+        <label class="instrument slider">
+          <span>Brzdná síla</span>
+          <div class="energy-track"><span class="energy-level" aria-hidden="true"></span>
+            <input id="brake-setpoint" type="range" min="0" max="100" step="1" value="0">
+          </div>
+          <output for="brake-setpoint" id="brake-setpoint-value">0 %</output>
+          <small>Kontrolér 2</small>
+        </label>
+      </div>
+    </section>
+    <section id="inventory" hidden aria-labelledby="drives-title">
+      <header class="hardware-heading"><h2 id="drives-title">Páskové jednotky</h2>
+        <small id="count" role="status">Načítám…</small><button id="refresh" type="button">Obnovit</button>
+      </header>
+      <div id="drives"></div>
+      <footer id="pager" hidden>
+        <button id="previous" type="button" aria-label="Předchozí stránka">‹</button>
+        <span id="page"></span>
+        <button id="next" type="button" aria-label="Další stránka">›</button>
+      </footer>
+    </section>
+    <section id="hardware" hidden>
+      <header class="hardware-heading"><h2 id="hardware-title"></h2><small id="hardware-message" role="status"></small></header>
+      <form id="hardware-form"></form>
+    </section>
+    <section id="stage" class="stage-screen" hidden aria-labelledby="wizard-title">
+      <header class="topbar"><div><p class="eyebrow" id="step-label">STEP 1 / 5</p><h2 id="wizard-title">Stage setup</h2></div><div class="stage-top-actions"><output id="wizard-status" class="status-pill">READY</output><button id="stage-mode-menu" type="button">Výběr režimu</button></div></header>
+      <div id="wizard" class="wizard-content"></div>
+    </section>
+    <nav aria-label="Navigace" class="rail">
+      <button type="button" data-screen="operation" aria-pressed="true"><span class="icon tape" aria-hidden="true"></span>Ovládání</button>
+      <button type="button" data-screen="controllers" aria-pressed="false"><span class="icon motor" aria-hidden="true"></span>Kontroléry</button>
+      <button type="button" data-screen="inputs" aria-pressed="false"><span class="icon inputs" aria-hidden="true"></span>Vstupy</button>
+      <button id="stage-mode" type="button"><span class="icon motor" aria-hidden="true"></span>Stage Tester</button>
+      <button id="mode-menu" type="button">Výběr režimu</button>
+    </nav>
+  </main>
+  <dialog id="number-dialog" aria-labelledby="number-label">
+    <form method="dialog">
+      <label id="number-label" for="number-value"></label>
+      <input id="number-value" type="text" inputmode="none" autocomplete="off">
+      <div id="number-keys" class="number-keys"></div>
+      <footer>
+        <button value="cancel">Zrušit</button>
+        <button value="save">Hotovo</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>
