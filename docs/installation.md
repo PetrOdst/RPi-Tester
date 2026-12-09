@@ -40,10 +40,11 @@ Install Debian 13 Lite ARM64 on Raspberry Pi 5 with network access and a regular
 Na online Macu s běžícím Docker Desktop spusť z aktualizovaného klonu:
 
 ```bash
+cd ~/development/RPi-Tester
 bash scripts/prepare-offline.sh
 ```
 
-Skript použije kontejner Debian 13 ARM64. APT stáhne instalační balíčky a jejich povinné závislosti a ověří jejich řešitelnost jen z lokálního APT repozitáře. Archiv obsahuje i zdrojové soubory, Git bundle, oba DSI overlay soubory a kontrolní součty. Balicí krok se řídí posledním commitem v aktuálním klonu. Příprava potřebuje internet a místo na disku. Raspberry Pi už musí mít nainstalovaný Debian 13 Lite ARM64, bootovací firmware a běžný účet se `sudo`.
+Skript použije kontejner Debian 13 ARM64. APT stáhne instalační balíčky a jejich povinné závislosti a ověří jejich řešitelnost jen z lokálního APT repozitáře. Archiv obsahuje i zdrojové soubory, Git bundle, oba DSI overlay soubory a kontrolní součty. Balicí krok se řídí posledním commitem v aktuálním klonu. Příprava potřebuje internet a místo na disku. Raspberry Pi už musí mít nainstalovaný Debian 13 Lite ARM64, bootovací firmware a běžný účet se `sudo`. Řádky `Conf ...` z APT jsou pouze potvrzení simulované instalace; skript je nově skrývá, aby se nepletly s chybou.
 
 ### Přenos archivu z Macu přes SSH
 

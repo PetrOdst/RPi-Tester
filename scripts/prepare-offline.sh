@@ -2,13 +2,13 @@
 set -euo pipefail
 
 project=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
-output=${1:-"$PWD/RPi-Tester-offline-arm64.tar.gz"}
+output=${1:-"$project/RPi-Tester-offline-arm64.tar.gz"}
 if [[ ${1:-} == --help ]]; then
     cat <<'HELP'
 Usage: bash scripts/prepare-offline.sh [output.tar.gz]
 
 Run on an online Mac with Docker Desktop, from the updated Git checkout.
-Default output: ./RPi-Tester-offline-arm64.tar.gz
+Default output: RPi-Tester-offline-arm64.tar.gz in the RPi-Tester project root.
 Choose a new filename if the output archive already exists.
 
 Transfer to the Pi: scp PATH_TO_ARCHIVE pi@pi.local:~/
@@ -75,9 +75,12 @@ mkdir -p /tmp/offline-lists/partial
 printf 'deb [trusted=yes] file:/bundle/apt ./\n' >/tmp/offline.list
 apt_opts=(-o Dir::Etc::sourcelist=/tmp/offline.list -o Dir::Etc::sourceparts=-
           -o Dir::State::lists=/tmp/offline-lists)
-apt-get "${apt_opts[@]}" update
-apt-get "${apt_opts[@]}" -o Dir::State::status=/tmp/offline-empty-status \
-    --simulate --no-install-recommends install "${packages[@]}"
+apt-get "${apt_opts[@]}" update >/tmp/offline-apt-update.log
+if ! apt-get "${apt_opts[@]}" -o Dir::State::status=/tmp/offline-empty-status \
+    --simulate --no-install-recommends install "${packages[@]}" >/tmp/offline-apt-simulate.log; then
+    cat /tmp/offline-apt-simulate.log >&2
+    exit 1
+fi
 CONTAINER
 
 tar -czf "$stage/delivery.tar.gz" -C "$stage" RPi-Tester
