@@ -22,7 +22,7 @@ button:focus-visible { outline: 2px solid var(--accent); }
 .drive small { margin-top: 3px; color: #a7c7cb; }
 footer { display: flex; gap: 8px; align-items: center; }
 [hidden] { display: none; }
-main:not(.running) > :not(#mode-select):not(.stop-zone) { display: none; }
+main:not(.running) > :not(#mode-select):not(.stop-zone):not(.rail) { display: none; }
 .mode-select { grid-column: 2 / 3; align-items: center; justify-content: center; text-align: center; min-height: 320px; }
 .mode-select h1 { font-size: clamp(30px, 6vw, 56px); }
 .mode-select > p:not(.eyebrow) { color: #b7d1d2; }
@@ -35,6 +35,7 @@ main:not(.running) > :not(#mode-select):not(.stop-zone) { display: none; }
 }
 main { grid-template-columns: 220px minmax(0, 1fr) 150px; }
 .stop-zone { grid-column: 1; grid-row: 1; }
+.rail { grid-column: 3; grid-row: 1; }
 .rail { display: grid; align-content: start; gap: 7px; padding: 8px; border: 1px solid var(--line); border-radius: 3px 20px 3px 3px; }
 .rail button { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 13px; }
 .rail button[aria-pressed="true"] { border-color: var(--accent); background: #164750; }
@@ -182,4 +183,4 @@ aside button + button { margin-top: 6px; }
 .results-section h3 { color: var(--accent); }
 .status-pill { color: var(--accent); border: 1px solid var(--line); padding: 4px 8px; font-size: 11px; }
 @media (max-width: 1000px) { .choice-grid { grid-template-columns: 1fr; } .choice-card { min-height: 0; grid-template-columns: 120px 1fr; align-items: center; } .choice-card .stage-image { grid-row: span 2; height: 80px; } }
-@media (max-width: 640px) { .mode-grid { grid-template-columns: 1fr; } .stop-zone, .mode-select, .stage-screen { grid-column: 1; grid-row: auto; } .stage-top-actions { flex-direction: column; } }
+@media (max-width: 640px) { .mode-grid { grid-template-columns: 1fr; } .stop-zone, .mode-select, .stage-screen, .rail { grid-column: 1; grid-row: auto; } .stage-top-actions { flex-direction: column; } }

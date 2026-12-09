@@ -5,7 +5,7 @@ const tapeScreens = () => document.querySelectorAll("#operation, #inventory, #ha
 function showMode(mode) {
   application.classList.add("running");
   byId("mode-select").hidden = true;
-  tapeScreens().forEach((node) => { node.hidden = node.classList.contains("stop-zone") ? false : mode !== "tape"; });
+  tapeScreens().forEach((node) => { node.hidden = node.classList.contains("stop-zone") || node.classList.contains("rail") ? false : mode !== "tape"; });
   byId("stage").hidden = mode !== "stage";
   if (mode === "tape") openScreen("operation");
   if (mode === "stage") window.renderStage?.();
@@ -17,7 +17,7 @@ byId("mode-menu").addEventListener("click", () => {
   application.classList.remove("running");
   byId("mode-select").hidden = false;
   byId("stage").hidden = true;
-  tapeScreens().forEach((node) => { node.hidden = true; });
+  tapeScreens().forEach((node) => { node.hidden = node.classList.contains("rail") ? false : true; });
 });
 const panel = byId("drives");
 const refresh = byId("refresh");
