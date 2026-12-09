@@ -14,7 +14,7 @@ Offline Pi: bash install.sh --offline
 After successful kiosk installation, run: sudo reboot
 
 The keypad and CSV log add no new dependencies.
-For the exact update commands, see docs/installation.md.
+For the exact online Git update commands, see docs/installation.md.
 HELP
 }
 fail() { echo "$*" >&2; exit 1; }

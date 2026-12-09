@@ -10,6 +10,19 @@ The project is intentionally based on the working TapeDrive tester. It keeps its
 | [Znalostní báze CZ/EN](docs/kiosk-kb.md) | DSI, firmware, rotace, dotyk, start, diagnostika a návrat |
 | [KONTEXT.md](KONTEXT.md) | Cíl, výchozí konfigurace a otevřené body |
 
+## Rychlá online aktualizace
+
+Je-li Raspberry Pi dočasně online, aktualizuj projekt přímo přes Git:
+
+```bash
+cd ~/development/RPi-Tester
+git pull --ff-only
+bash install.sh
+sudo reboot
+```
+
+Podrobný postup včetně kontroly vlastních změn a DSI0 je v [instalační dokumentaci](docs/installation.md).
+
 ## Pi bez internetu / Offline Pi
 
 [Offline postup](docs/installation.md#instalace-bez-internetu--offline-installation) sestaví lokální balíček pro Debian 13 ARM64 na online Macu s Docker Desktop. Na Pi se potom instaluje příkazem `bash install.sh --offline`.

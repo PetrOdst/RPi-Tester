@@ -31,9 +31,45 @@
 
 Pokud repozitář používá živý Git remote, aktualizuj přes `git pull --ff-only`, pak znovu spusť instalační příkaz a restartuj Pi. Klon z bundle můžeš přepojit na vlastní Git remote. [Diagnostika a nastavení](kiosk-kb.md)
 
+### Rychlá online aktualizace přes Git
+
+Pokud je Raspberry Pi dočasně online a projekt už má nastavený Git remote, použij tento postup. Příkazy spouštěj na Pi v terminálu nebo přes SSH:
+
+```bash
+cd ~/development/RPi-Tester
+git status --short
+git pull --ff-only
+bash install.sh
+sudo reboot
+```
+
+`git status --short` musí před aktualizací ukázat prázdný výpis. Pokud vypíše vlastní změny, nejdřív je zazálohuj nebo vyřeš; `git pull --ff-only` je nepřepisuje. Pro displej na DSI0 použij místo `bash install.sh` příkaz `bash install.sh --dsi0`. Instalátor může stáhnout potřebné online balíčky a po restartu se spustí nová verze aplikace.
+
+Pokud `git pull` oznámí, že remote není nastavený, zkontroluj ho příkazem:
+
+```bash
+git remote -v
+```
+
+Klon vytvořený z lokálního bundle je možné připojit k repozitáři příkazem `git remote add origin ADRESA_REPOZITARE` a potom zopakovat `git pull --ff-only origin main`.
+
 ## English
 
 Install Debian 13 Lite ARM64 on Raspberry Pi 5 with network access and a regular sudo-capable user. Connect the powered-off Pi to the Waveshare 11.9-inch panel on DSI1 or use the DSI0 option. Install Git, clone the repository or the local Git bundle, and run `bash install.sh` (or `bash install.sh --dsi0`). Reboot after success. Verify touch, choose a mode on the first screen, and query `http://127.0.0.1:8091/api/state`. After Git updates, rerun the installer and reboot to deploy updated system configuration.
+
+### Quick online Git update
+
+When the Raspberry Pi is temporarily online and the checkout has a Git remote configured, run on the Pi:
+
+```bash
+cd ~/development/RPi-Tester
+git status --short
+git pull --ff-only
+bash install.sh
+sudo reboot
+```
+
+The status output should be empty before updating. Use `bash install.sh --dsi0` for the DSI0 connector. If no remote is configured, inspect it with `git remote -v`; a bundle checkout can be connected with `git remote add origin REPOSITORY_URL`.
 
 ## Instalace bez internetu / Offline installation
 
