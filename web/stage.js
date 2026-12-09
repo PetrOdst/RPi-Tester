@@ -44,8 +44,16 @@ function renderStageType() {
   stageWizard.append(stageText("h3", "Select device type"), stageText("p", "Choose the stage family that best matches the connected device."));
   const choices = document.createElement("div"); choices.className = "choice-grid";
   for (const [value, label, description] of [["linear", "Linear stage", "Translation along one axis"], ["rotary", "Rotary stage", "Angular movement"], ["iris", "Iris", "Opening and closing blades"]]) {
-    const item = stageButton("", "choice-card"); item.append(stageImage(), stageText("strong", label), stageText("small", description));
-    item.addEventListener("click", () => { stageState.type = value; choices.querySelectorAll("button").forEach((node) => node.classList.toggle("selected", node === item)); next.disabled = false; }); choices.append(item);
+    const item = stageButton("", "choice-card"); const picture = stageImage(); item.append(picture, stageText("strong", label), stageText("small", description));
+    item.addEventListener("click", () => {
+      stageState.type = value;
+      choices.classList.toggle("linear-expanded", value === "linear");
+      choices.querySelectorAll("button").forEach((node) => node.classList.toggle("selected", node === item));
+      choices.querySelectorAll(".choice-card").forEach((node) => node.classList.toggle("linear-choice", node === item && value === "linear"));
+      choices.querySelectorAll(".stage-image").forEach((node) => { node.src = "/assets/linear-stage-blueprint.png"; node.alt = "Stage technical blueprint"; });
+      if (value === "linear") { picture.src = "/assets/linear-stage-rotation-play-once.gif"; picture.alt = "Linear stage rotation animation"; }
+      next.disabled = false;
+    }); choices.append(item);
   }
   stageWizard.append(choices); const footer = stageFooter(); const next = stageButton("Continue", "primary-button"); next.disabled = !stageState.type; next.addEventListener("click", stageNext); footer.append(next); stageWizard.append(footer);
 }
