@@ -133,21 +133,33 @@ const stageDriveState = {position: 0, max: 153, moving: 0, timer: null};
 function renderStageDrive() {
   const position = Math.max(0, Math.min(stageDriveState.max, stageDriveState.position));
   stageDriveState.position = position;
-  byId("stage-position").textContent = `${position.toFixed(1)} mm`;
-  byId("stage-track-position").style.width = `${(position / stageDriveState.max) * 100}%`;
+  byId("stage-position").textContent = `${position.toFixed(0)} steps`;
 }
 
-function pauseStage() {
-  clearInterval(stageDriveState.timer);
-  stageDriveState.timer = null;
-  stageDriveState.moving = 0;
+function updateStageMotorState(motor) {
+  if (!motor) return;
+  if (Number.isFinite(motor.position)) {
+    stageDriveState.position = motor.position;
+    byId("stage-position").textContent = `${motor.position.toFixed(0)} steps`;
+  }
+  const status = byId("stage-drive-status");
+  if (status) status.textContent = motor.error || (motor.engaged ? "ENGAGED" : "DISENGAGED");
 }
 
-function moveStage(direction) {
-  stageDriveState.position += direction;
-  renderStageDrive();
-  if (stageDriveState.position <= 0 || stageDriveState.position >= stageDriveState.max) pauseStage();
-}
+window.updateStageMotorState = updateStageMotorState;
+
+window.stageDriveAction = async function stageDriveAction(action, values = {}) {
+  const response = await fetch("/api/hardware", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({action, ...values}),
+  });
+  const state = await response.json();
+  if (!response.ok) throw Error(state.error || "Pohyb se nepodařilo spustit.");
+  window.updateStageLimitState?.(state);
+  updateStageMotorState(state.stage_motor);
+  return state;
+};
 
 window.showStageDrive = function showStageDrive() {
   application.classList.add("running");
@@ -159,11 +171,15 @@ window.showStageDrive = function showStageDrive() {
   renderStageDrive();
 };
 
-byId("stage-drive-left").addEventListener("click", () => moveStage(-1));
-byId("stage-drive-right").addEventListener("click", () => moveStage(1));
-byId("stage-drive-pause").addEventListener("click", pauseStage);
+byId("stage-drive-left").addEventListener("click", () => window.stageDriveAction("stage_move", {direction: -1}).catch((error) => {
+  byId("stage-drive-status").textContent = error.message;
+}));
+byId("stage-drive-right").addEventListener("click", () => window.stageDriveAction("stage_move", {direction: 1}).catch((error) => {
+  byId("stage-drive-status").textContent = error.message;
+}));
+byId("stage-drive-pause").addEventListener("click", () => window.stageDriveAction("stage_pause").catch((error) => {
+  byId("stage-drive-status").textContent = error.message;
+}));
 byId("stage-drive-zero").addEventListener("click", () => {
-  pauseStage();
-  stageDriveState.position = 0;
-  renderStageDrive();
+  byId("stage-drive-status").textContent = "ZERO zatím není podporováno bez referenční sekvence.";
 });

@@ -35,19 +35,21 @@ fi
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 destination="$stage/RPi-Tester"
-mkdir -p "$destination/offline"/{apt,overlays}
+mkdir -p "$destination/offline"/{apt,overlays,python}
 # Include the project as tracked by Git, without local state or its Git metadata.
 git -C "$project" archive HEAD | tar -xf - -C "$destination"
 cp "$project/scripts/kiosk-packages.txt" "$destination/offline/kiosk-packages.txt"
 cp "$project/scripts/firmware-overlays.sha256" "$destination/offline/firmware-overlays.sha256"
 cp "$project/scripts/firmware-revision" "$destination/offline/firmware-revision"
+cp "$project/requirements.txt" "$destination/requirements.txt"
+cp "$project/requirements.txt" "$destination/offline/requirements.txt"
 (cd "$project" && git bundle create "$destination/source.bundle" HEAD main)
 
 "$docker" run --rm -i --platform linux/arm64 \
     -v "$destination/offline:/bundle" debian:trixie-slim bash -se <<'CONTAINER'
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y --no-install-recommends ca-certificates curl dpkg-dev
+apt-get install -y --no-install-recommends ca-certificates curl dpkg-dev python3-pip
 mapfile -t packages </bundle/kiosk-packages.txt
 
 # Resolve against empty package status, so the build image's installed dependencies
@@ -58,6 +60,7 @@ apt-get -y --download-only --no-install-recommends \
     -o Dir::State::status=/tmp/offline-empty-status \
     -o Dir::Cache::archives=/bundle/apt \
     install "${packages[@]}"
+python3 -m pip download --only-binary=:all: --dest /bundle/python -r /bundle/requirements.txt
 rm -rf /bundle/apt/partial /bundle/apt/lock
 cd /bundle/apt
 dpkg-scanpackages --arch arm64 . /dev/null > Packages

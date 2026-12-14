@@ -97,6 +97,7 @@ async function hardwareRequest(body) {
 
 function refreshValues(state) {
   window.updateStageLimitState?.(state);
+  window.updateStageMotorState?.(state.stage_motor);
   if (currentScreen === "operation") {
     const {percent, raw} = state.pot;
     document.getElementById("operation-pot").textContent = percent === null ? "—" : `${percent} %`;
@@ -179,7 +180,7 @@ function renderHardware(state) {
         contact.type = "hidden";
         contact.name = `contact${index}`;
         contact.value = limit.contact || "NO";
-        inputs.push(line, contact);
+        inputs.push(contact);
       } else {
         inputs.push(field("GPIO offset", select(`line${index}`, Array.from({length: 28}, (_, n) => [n, String(n)]), limit.line === "" ? 0 : limit.line)),
           field("Kontakt", select(`contact${index}`, [["NO", "NO"], ["NC", "NC"]], limit.contact)));
@@ -325,6 +326,11 @@ stop.addEventListener("click", () => {
     showSetpoint(slider);
   }
   openScreen("operation");
+  if (window.isStageMode?.()) {
+    window.stageDriveAction?.("stage_estop").catch((error) => {
+      hardwareMessage.textContent = error.message;
+    });
+  }
   stop.disabled = true;
   stop.querySelector("small").textContent = "ZAJIŠTĚNO";
   resetStop.disabled = false;

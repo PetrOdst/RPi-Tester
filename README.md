@@ -2,7 +2,7 @@
 
 Samostatný kiosk pro Raspberry Pi 5. Po startu nabídne dvě funkce: přehled páskových jednotek a anglicky vedený wizard pro základní diagnostiku lineární, rotační nebo iris stage. Oba režimy používají jednu aplikaci, jeden hardware backend, port `8091` a jeden instalátor.
 
-The project is intentionally based on the working TapeDrive tester. It keeps its read-only Linux tape inventory, Phidgets/GPIO/IIO diagnostics, kiosk setup, CSV logging and offline installation. The Stage Tester is an additional simulation-only wizard until the real controller, wiring and safety limits are verified.
+The project is intentionally based on the working TapeDrive tester. It keeps its read-only Linux tape inventory, Phidgets/GPIO/IIO diagnostics, kiosk setup, CSV logging and offline installation. Stage Drive controls Phidget controller 1 only after the controller profile and both GPIO safety limits are configured.
 
 | Dokument | Obsah |
 | --- | --- |

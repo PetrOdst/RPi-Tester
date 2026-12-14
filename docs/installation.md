@@ -20,9 +20,9 @@
    sudo reboot
    ```
 
-   Pro fyzický port DSI0 spusť `bash install.sh --dsi0`. Instalátor přidá Chromium, labwc, obsluhu displeje, start na tty1 a službu testeru.
+   Pro fyzický port DSI0 spusť `bash install.sh --dsi0`. Instalátor přidá Chromium, labwc, Phidget22, obsluhu displeje, start na tty1 a službu testeru.
 
-5. Po startu se zobrazí výběr režimu. Nejprve ověř obraz a dotyk, potom klepni na **Tape Drive** nebo **Stage Tester**. Kiosk lokálně běží na <http://127.0.0.1:8091>. V režimu Tape Drive tlačítkem **Obnovit** načteš páskové jednotky; v režimu Stage Tester projdeš anglického průvodce.
+5. Po startu se zobrazí výběr režimu. Nejprve ověř obraz a dotyk, potom klepni na **Tape Drive** nebo **Stage**. Kiosk lokálně běží na <http://127.0.0.1:8091>. V režimu Tape Drive tlačítkem **Obnovit** načteš páskové jednotky; v režimu Stage můžeš zvolit **Drive** nebo **Test**.
 
    ```bash
    curl -fsS http://127.0.0.1:8091/api/state
@@ -80,7 +80,7 @@ cd ~/development/RPi-Tester
 bash scripts/prepare-offline.sh
 ```
 
-Skript použije kontejner Debian 13 ARM64. APT stáhne instalační balíčky a jejich povinné závislosti a ověří jejich řešitelnost jen z lokálního APT repozitáře. Archiv obsahuje i zdrojové soubory, Git bundle, oba DSI overlay soubory a kontrolní součty. Balicí krok se řídí posledním commitem v aktuálním klonu. Příprava potřebuje internet a místo na disku. Raspberry Pi už musí mít nainstalovaný Debian 13 Lite ARM64, bootovací firmware a běžný účet se `sudo`. Řádky `Conf ...` z APT jsou pouze potvrzení simulované instalace; skript je nově skrývá, aby se nepletly s chybou.
+Skript použije kontejner Debian 13 ARM64. APT stáhne instalační balíčky a jejich povinné závislosti a připraví také offline balíček Python knihovny Phidget22. Archiv obsahuje i zdrojové soubory, Git bundle, oba DSI overlay soubory a kontrolní součty. Balicí krok se řídí posledním commitem v aktuálním klonu. Příprava potřebuje internet a místo na disku. Raspberry Pi už musí mít nainstalovaný Debian 13 Lite ARM64, bootovací firmware a běžný účet se `sudo`. Řádky `Conf ...` z APT jsou pouze potvrzení simulované instalace; skript je nově skrývá, aby se nepletly s chybou.
 
 ### Přenos archivu z Macu přes SSH
 
@@ -120,13 +120,13 @@ On an online Mac with Docker Desktop, run `bash scripts/prepare-offline.sh` from
 
 ### Aktualizace z Git balíčku / Updating from a Git bundle
 
-Stáhni `RPi-Tester-log.bundle` do `Downloads`. Na online Macu s běžícím Docker Desktop spusť:
+Stáhni aktuální `RPi-Tester.bundle` do `Downloads`. Na online Macu s běžícím Docker Desktop spusť:
 
 ```bash
 cd ~/development/RPi-Tester &&
-git pull --ff-only ~/Downloads/RPi-Tester-log.bundle main &&
+git pull --ff-only ~/Downloads/RPi-Tester.bundle main &&
 BUILD_DIR="$(mktemp -d)" &&
-ARCHIVE="$BUILD_DIR/RPi-Tester-log-arm64.tar.gz" &&
+ARCHIVE="$BUILD_DIR/RPi-Tester-offline-arm64.tar.gz" &&
 bash scripts/prepare-offline.sh "$ARCHIVE" &&
 scp "$ARCHIVE" pi@pi.local:~/ &&
 ssh pi@pi.local
@@ -135,8 +135,8 @@ ssh pi@pi.local
 Na Pi spusť:
 
 ```bash
-INSTALL_DIR="$(mktemp -d "$HOME/tapedrive-update.XXXXXX")" &&
-tar -xzf ~/RPi-Tester-log-arm64.tar.gz -C "$INSTALL_DIR" &&
+INSTALL_DIR="$(mktemp -d "$HOME/rpi-tester-update.XXXXXX")" &&
+tar -xzf ~/RPi-Tester-offline-arm64.tar.gz -C "$INSTALL_DIR" &&
 cd "$INSTALL_DIR/RPi-Tester" &&
 bash install.sh --offline &&
 sudo reboot

@@ -18,6 +18,12 @@ Pro analogovou hodnotu použij **externí ADC** s dostupným kanálem Linux IIO.
 
 Nastav první mechanickou polohu a klepni na **Nastavit 0 %**. Přesuň potenciometr do druhé a klepni na **Nastavit 100 %**. Střed se počítá lineárně ze změřených hodnot a výsledek se omezí na 0–100 %. Funguje i opačný směr. Připojení teplotního čidla je další krok po výběru typu čidla.
 
+## Stage Drive
+
+V režimu **Stage → Drive** se používá výhradně **Kontrolér 1**. V **Kontroléry** musí být uložené sériové číslo, rychlost, proud a akcelerace. Levá šipka nastaví zápornou rychlost, pravá kladnou rychlost a **Pauza** nastaví rychlost na nulu při zachování připojení kontroléru. Pohyb je povolen jen tehdy, když jsou v **Stage → Vstupy** nastavené oba GPIO limity. Příslušný aktivní limit zastaví pohyb směrem k němu; druhý směr zůstává dostupný. **E-stop** kontrolér disengage-ne a uzavře jeho API spojení.
+
+Před prvním pohybem ověř motor, mechaniku, oba limity, směr, napájení a samostatné hardwarové nouzové odpojení. USB připojení samo nenahrazuje bezpečnostní odpojení výkonového napájení motoru. Hodnota polohy se zobrazuje v krocích Phidgetu; převod na mm vyžaduje známý krok motoru a převod mechaniky.
+
 ## Ovládání
 
 Hlavní obrazovka zobrazuje dva měřáky a dva svislé posuvníky. **Potenciometr** ukazuje živou hodnotu po kalibraci. **Rychlost** zobrazí pomlčku, dokud nebude k dispozici telemetrie z kontroléru 1. Posuvníky **Rychlost** a **Brzdná síla** mají vlastní hodnoty 0–100 % a v režimu návrhu ovládají pouze zobrazené požadavky. Tlačítko **STOP** vynuluje a zajistí oba posuvníky náhledu. Menší tlačítko **Resume** pod STOP je znovu povolí od nuly. Fyzické nouzové zastavení zůstává mimo aplikaci. Přehled detekovaných páskových jednotek otevře tlačítko v záhlaví Ovládání.
@@ -32,4 +38,4 @@ Do offline balíčku nově patří `gpiod`. Na online Macu použij nový Git bal
 
 ## English reference
 
-The Controllers screen inventories attached Phidgets over Linux USB metadata and stores two assignments. The Inputs screen reads two pull-up GPIO lines with configurable normally open or normally closed semantics. A potentiometer requires an external ADC exposed through Linux IIO. Set its nominal resistance in ohms and capture the physical 0% and 100% points. The temperature sensor and motor movement controls are future work. Rebuild the offline image to include the new `gpiod` package before updating the Pi.
+The Controllers screen inventories attached Phidgets over Linux USB metadata and stores two assignments. The Inputs screen reads two pull-up GPIO lines with configurable normally open or normally closed semantics. A potentiometer requires an external ADC exposed through Linux IIO. Set its nominal resistance in ohms and capture the physical 0% and 100% points. Stage Drive uses controller 1 in Run mode; rebuild the offline image to include the `gpiod`, `python3-pip` and `phidget22` dependencies before updating the Pi.

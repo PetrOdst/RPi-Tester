@@ -61,9 +61,12 @@ if "$offline"; then
                  -o "Dir::State::lists=$temporary/lists")
     sudo apt-get "${apt_options[@]}" update
     sudo apt-get "${apt_options[@]}" install -y --no-install-recommends "${packages[@]}"
+    sudo python3 -m pip install --break-system-packages --no-index \
+        --find-links "$project/offline/python" -r "$project/offline/requirements.txt"
 else
     sudo apt-get update
     sudo apt-get install -y --no-install-recommends "${packages[@]}"
+    sudo python3 -m pip install --break-system-packages -r "$project/requirements.txt"
 fi
 
 overlay_dir=${firmware%/*}/overlays

@@ -76,3 +76,9 @@ class HardwareTests(unittest.TestCase):
             self.assertEqual(hardware.snapshot()["pot"]["percent"], 50)
             self.assertEqual(percentage(500, 200, 100), 0)
             self.assertIsNone(percentage(123, None, 123))
+
+    def test_stage_motion_requires_both_limits(self):
+        with tempfile.TemporaryDirectory() as temp:
+            hardware = Hardware(Path(temp) / "settings.json", usb=Path(temp), iio=Path(temp))
+            with self.assertRaisesRegex(ValueError, "oba GPIO limity"):
+                hardware.update({"action": "stage_move", "direction": 1})
