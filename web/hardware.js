@@ -5,6 +5,7 @@ const screens = document.querySelectorAll("[data-screen]");
 let currentScreen = "operation";
 let viewVersion = 0;
 let saving = false;
+let latestHardwareState;
 
 function field(label, value) {
   const wrapper = text("label", label);
@@ -95,6 +96,7 @@ async function hardwareRequest(body) {
 }
 
 function refreshValues(state) {
+  window.updateStageLimitState?.(state);
   if (currentScreen === "operation") {
     const {percent, raw} = state.pot;
     document.getElementById("operation-pot").textContent = percent === null ? "—" : `${percent} %`;
@@ -123,6 +125,7 @@ function refreshValues(state) {
 }
 
 function renderHardware(state) {
+  latestHardwareState = state;
   hardwareForm.replaceChildren();
   if (currentScreen === "controllers") {
     const choices = [["", "Nepřiřazen"]];
@@ -162,35 +165,51 @@ function renderHardware(state) {
       hardwareMessage.textContent = "Jednotka bez sériového čísla je přiřazená podle USB portu.";
     }
   } else {
+    const stageInputs = window.isStageMode?.() === true;
     state.limits.forEach((limit, index) => {
       const chips = [...new Set([...state.chips, limit.chip].filter(Boolean))];
       const row = hardwareRow(`Limit ${index + 1}`);
-      row.append(field("GPIO čip", select(`chip${index}`, [["", "Nenastaveno"], ...chips.map((name) => [name, name])], limit.chip)),
-        field("GPIO offset", select(`line${index}`, Array.from({length: 28}, (_, n) => [n, String(n)]), limit.line === "" ? 0 : limit.line)),
-        field("Kontakt", select(`contact${index}`, [["NO", "NO"], ["NC", "NC"]], limit.contact)),
-        displayValue(`limit-${index}`));
+      const inputs = [field("GPIO čip", select(`chip${index}`, [["", "Nenastaveno"], ...chips.map((name) => [name, name])], limit.chip))];
+      if (stageInputs) {
+        inputs.push(field("GPIO pin (BCM)", select(`line${index}`, Array.from({length: 28}, (_, pin) => [pin, String(pin)]),
+          limit.line === "" || limit.line == null ? index : limit.line)),
+          field("Pozice", select(`position${index}`, [["Left", "Left"], ["Right", "Right"]],
+            limit.position || (index === 0 ? "Left" : "Right"))));
+        const contact = document.createElement("input");
+        contact.type = "hidden";
+        contact.name = `contact${index}`;
+        contact.value = limit.contact || "NO";
+        inputs.push(line, contact);
+      } else {
+        inputs.push(field("GPIO offset", select(`line${index}`, Array.from({length: 28}, (_, n) => [n, String(n)]), limit.line === "" ? 0 : limit.line)),
+          field("Kontakt", select(`contact${index}`, [["NO", "NO"], ["NC", "NC"]], limit.contact)));
+      }
+      inputs.push(displayValue(`limit-${index}`));
+      row.append(...inputs);
       hardwareForm.append(row);
     });
-    const row = hardwareRow("Potenciometr");
-    const channels = [...new Set([...state.channels, state.pot.channel].filter(Boolean))];
-    const ohms = document.createElement("input");
-    ohms.name = "ohms";
-    ohms.type = "number";
-    ohms.min = "0.01";
-    ohms.max = "10000000";
-    ohms.step = "any";
-    ohms.value = state.pot.ohms ?? "";
-    row.append(field("ADC kanál", select("channel", [["", "Nenastaveno"], ...channels.map((name) => [name, name])], state.pot.channel)),
-      field("GPIO modulu (BCM)", select("pot-gpio", [["", "Nenastaveno"],
-        ...Array.from({length: 28}, (_, pin) => [pin, String(pin)])], state.pot.gpio ?? "")),
-      field("Odpor (Ω)", ohms), displayValue("pot-reading"));
-    hardwareForm.append(row);
+    if (!stageInputs) {
+      const row = hardwareRow("Potenciometr");
+      const channels = [...new Set([...state.channels, state.pot.channel].filter(Boolean))];
+      const ohms = document.createElement("input");
+      ohms.name = "ohms";
+      ohms.type = "number";
+      ohms.min = "0.01";
+      ohms.max = "10000000";
+      ohms.step = "any";
+      ohms.value = state.pot.ohms ?? "";
+      row.append(field("ADC kanál", select("channel", [["", "Nenastaveno"], ...channels.map((name) => [name, name])], state.pot.channel)),
+        field("GPIO modulu (BCM)", select("pot-gpio", [["", "Nenastaveno"],
+          ...Array.from({length: 28}, (_, pin) => [pin, String(pin)])], state.pot.gpio ?? "")),
+        field("Odpor (Ω)", ohms), displayValue("pot-reading"));
+      hardwareForm.append(row);
+    }
   }
   const actions = text("div", "");
   actions.className = "hardware-actions";
   actions.append(hardwareButton("Uložit", "submit"),
     hardwareButton("Obnovit zařízení", "button", () => openScreen(currentScreen)));
-  if (currentScreen === "inputs") {
+  if (currentScreen === "inputs" && window.isStageMode?.() !== true) {
     for (const [position, label] of [["zero", "Nastavit 0 %"], ["full", "Nastavit 100 %"]]) {
       const button = hardwareButton(label, "button", () => saveHardware({action: "calibrate", position}));
       button.disabled = !state.pot.channel;
@@ -203,6 +222,7 @@ function renderHardware(state) {
 }
 
 async function openScreen(screen) {
+  if (window.routeNavigation?.(screen)) return;
   currentScreen = screen;
   const version = ++viewVersion;
   screens.forEach((button) => button.setAttribute("aria-pressed", button.dataset.screen === screen ||
@@ -254,11 +274,15 @@ hardwareForm.addEventListener("submit", (event) => {
     });
     saveHardware({action: "controllers", serials: [values.get("serial0"), values.get("serial1")], profiles});
   } else if (currentScreen === "inputs") {
+    const stageInputs = window.isStageMode?.() === true;
     const limits = [0, 1].map((i) => ({chip: values.get(`chip${i}`),
-      line: Number(values.get(`line${i}`)), contact: values.get(`contact${i}`)}));
-    saveHardware({action: "inputs", limits, channel: values.get("channel"),
-      ohms: values.get("ohms") ? Number(values.get("ohms")) : null,
-      gpio: values.get("pot-gpio") ? Number(values.get("pot-gpio")) : null});
+      line: stageInputs ? (values.get(`line${i}`) === "" ? "" : Number(values.get(`line${i}`))) : Number(values.get(`line${i}`)),
+      contact: values.get(`contact${i}`),
+      ...(stageInputs ? {position: values.get(`position${i}`)} : {})}));
+    saveHardware({action: "inputs", limits,
+      channel: stageInputs ? latestHardwareState.pot.channel : values.get("channel"),
+      ohms: stageInputs ? latestHardwareState.pot.ohms : (values.get("ohms") ? Number(values.get("ohms")) : null),
+      gpio: stageInputs ? latestHardwareState.pot.gpio : (values.get("pot-gpio") ? Number(values.get("pot-gpio")) : null)});
   }
 });
 
@@ -266,7 +290,7 @@ screens.forEach((button) => button.addEventListener("click", () => openScreen(bu
 async function pollHardware() {
   const version = viewVersion;
   try {
-    if (currentScreen !== "inventory") {
+    if (currentScreen !== "inventory" || window.isStageMode?.() === true) {
       const state = await hardwareRequest();
       if (version === viewVersion) refreshValues(state);
     }

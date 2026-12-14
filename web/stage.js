@@ -6,7 +6,6 @@ const stageState = {step: 0, name: "", type: "", limitMode: "", ls1: null, ls2: 
 function stageText(tag, value) { const node = document.createElement(tag); node.textContent = value; return node; }
 function stageButton(label, className = "") { const node = stageText("button", label); node.type = "button"; node.className = className; return node; }
 function stageImage() { const node = document.createElement("img"); node.src = "/assets/linear-stage-blueprint.png"; node.alt = "Stage technical blueprint"; node.className = "stage-image"; return node; }
-function stageCard(title, copy) { const node = document.createElement("div"); node.className = "instruction-card"; node.append(stageText("h3", title), stageText("p", copy)); return node; }
 function stageFooter(showBack = true) {
   const node = document.createElement("footer"); node.className = "wizard-footer";
   if (showBack) { const back = stageButton("Back", "secondary-button"); back.addEventListener("click", stageBack); node.append(back); }
@@ -74,24 +73,25 @@ function renderStageSetup() {
   const footer = stageFooter(false); next.addEventListener("click", stageNext); footer.append(next); stageWizard.append(footer);
 }
 function renderStageType() {
-  stageWizard.append(stageText("h3", "Select device type"), stageText("p", "Choose the stage family that best matches the connected device."));
+  stageWizard.classList.remove("limits-gif-background");
+  stageWizard.append(stageText("h3", "Select device type"));
   const choices = document.createElement("div"); choices.className = "choice-grid";
-  for (const [value, label, description] of [["linear", "Linear stage", "Translation along one axis"], ["rotary", "Rotary stage", "Angular movement"], ["iris", "Iris", "Opening and closing blades"]]) {
-    const item = stageButton("", "choice-card"); const picture = stageImage(); item.append(picture, stageText("strong", label), stageText("small", description));
+  for (const [value, label] of [["linear", "Linear stage"], ["rotary", "Rotary stage"], ["iris", "Iris"]]) {
+    const item = stageButton("", "choice-card"); const picture = stageImage(); item.append(picture, stageText("strong", label));
     item.addEventListener("click", () => {
       stageState.type = value;
       choices.classList.toggle("linear-expanded", value === "linear");
       choices.querySelectorAll("button").forEach((node) => node.classList.toggle("selected", node === item));
       choices.querySelectorAll(".choice-card").forEach((node) => node.classList.toggle("linear-choice", node === item && value === "linear"));
       choices.querySelectorAll(".stage-image").forEach((node) => { node.src = "/assets/linear-stage-blueprint.png"; node.alt = "Stage technical blueprint"; });
-      if (value === "linear") { picture.src = "/assets/linear-stage-rotation-play-once.gif"; picture.alt = "Linear stage rotation animation"; }
-      next.disabled = false;
+      stageNext();
     }); choices.append(item);
   }
-  stageWizard.append(choices); const footer = stageFooter(); const next = stageButton("Continue", "primary-button"); next.disabled = !stageState.type; next.addEventListener("click", stageNext); footer.append(next); stageWizard.append(footer);
+  stageWizard.append(choices, stageFooter());
 }
 function renderStageLimits() {
-  stageWizard.append(stageImage(), stageText("h3", "Limit switches"), stageText("p", "Are the limit switches present and can they be activated manually?"));
+  stageWizard.classList.add("limits-gif-background");
+  stageWizard.append(stageText("h3", "Limit switches"));
   if (!stageState.limitMode) {
     const answers = document.createElement("div"); answers.className = "answer-grid";
     for (const [value, label] of [["manual", "YES"], ["none", "NO"], ["end", "Stage is at an end position"]]) {
@@ -100,24 +100,24 @@ function renderStageLimits() {
     stageWizard.append(answers); return;
   }
   const index = stageState.ls1 === null ? 1 : 2; const side = index === 1 ? "right" : "left";
-  stageWizard.append(stageCard(`Press limit switch ${index}`, `Please press limit switch ${index} on the ${side} side of the stage.`));
+  stageWizard.append(stageText("h3", `Press limit switch ${index} · ${side} side`));
   const footer = stageFooter(); const pressed = stageButton(`Limit switch ${index} pressed`, "primary-button"); const skip = stageButton("Not responding — Skip", "secondary-button");
   pressed.addEventListener("click", () => { stageState[`ls${index}`] = side; if (index === 1) window.renderStage(); else stageNext(); });
   skip.addEventListener("click", () => { stageState[`ls${index}`] = "skipped"; if (index === 1) window.renderStage(); else stageNext(); }); footer.append(pressed, skip); stageWizard.append(footer);
 }
 function renderStageDirection() {
-  stageWizard.append(stageImage(), stageText("h3", "Verify movement direction"), stageText("p", "Press Run and observe the stage. Then select the direction you observed."));
-  const run = stageButton("▶  Run stage", "run-button"); const status = stageText("output", "Motor command preview — no hardware connected"); status.className = "simulation-note";
-  run.addEventListener("click", () => { status.textContent = "Stage running in simulation. Select the observed direction."; run.disabled = true; }); stageWizard.append(run, status);
+  stageWizard.append(stageImage(), stageText("h3", "Verify movement direction"));
+  const run = stageButton("▶  Run stage", "run-button");
+  run.addEventListener("click", () => { run.disabled = true; }); stageWizard.append(run);
   const choices = document.createElement("div"); choices.className = "answer-grid";
   for (const [value, label] of [[false, "Forward"], [true, "Reverse"]]) { const item = stageButton(label, "answer-button"); item.addEventListener("click", () => { stageState.reverse = value; stageNext(); }); choices.append(item); } stageWizard.append(choices);
   const footer = stageFooter(); const skip = stageButton("Skip direction", "secondary-button"); skip.addEventListener("click", () => { stageState.reverse = null; stageNext(); }); footer.append(skip); stageWizard.append(footer);
 }
 function renderStageSummary() {
   if (!stageState.saved) saveStage();
-  stageWizard.append(stageText("h3", "Test summary"), stageText("p", "Review the captured information before saving the stage record."));
+  stageWizard.append(stageText("h3", "Test summary"));
   const length = document.createElement("input"); length.className = "text-input compact"; length.type = "number"; length.min = "0"; length.step = "any"; length.value = stageState.length;
-  length.addEventListener("input", () => { stageState.length = length.value; }); stageWizard.append(stageCard("Real length", "Measured stage length in millimetres."), length);
+  length.addEventListener("input", () => { stageState.length = length.value; }); stageWizard.append(stageText("h3", "Real length"), length);
   const table = document.createElement("dl"); table.className = "summary-grid";
   for (const [label, value] of [["Stage", stageState.name], ["Type", stageState.type], ["Reverse", stageState.reverse === null ? "Skipped" : String(stageState.reverse)], ["LS1", stageState.ls1], ["LS2", stageState.ls2], ["Real length", `${stageState.length} mm`]]) table.append(stageText("dt", label), stageText("dd", value ?? "Skipped"));
   stageWizard.append(table); const qr = stageText("div", "QR payload preview\n" + stageConfig()); qr.className = "qr-placeholder"; stageWizard.append(qr);
@@ -131,7 +131,6 @@ function renderStageResults() {
 }
 function resetStage() { Object.assign(stageState, {step: 0, name: "", type: "", limitMode: "", ls1: null, ls2: null, reverse: null, length: "153", saved: false}); window.renderStage(); }
 window.renderStage = function renderStage() {
-  stageWizard.replaceChildren(); document.getElementById("step-label").textContent = `STEP ${stageState.step + 1} / 5`; document.getElementById("wizard-title").textContent = stageSteps[stageState.step]; document.getElementById("wizard-status").textContent = stageState.step === 4 ? "COMPLETE" : "IN PROGRESS";
+  stageWizard.replaceChildren(); stageWizard.classList.remove("limits-gif-background"); document.getElementById("wizard-title").textContent = stageSteps[stageState.step];
   [renderStageSetup, renderStageType, renderStageLimits, renderStageDirection, renderStageSummary][stageState.step]();
 };
-document.getElementById("stage-mode-menu").addEventListener("click", () => document.getElementById("mode-menu").click());

@@ -19,7 +19,19 @@
         </button>
         <button id="choose-stage" class="mode-card" type="button">
           <img src="/assets/linear-stage-blueprint.png" alt="Blueprint lineární stage">
-          <strong>Stage Tester</strong>
+          <strong>Stage</strong>
+        </button>
+      </div>
+    </section>
+    <section id="stage-menu" class="mode-select" hidden aria-label="Výběr stage režimu">
+      <div class="mode-grid">
+        <button id="choose-stage-drive" class="mode-card" type="button">
+          <img src="/assets/linear-stage-blueprint.png" alt="Lineární stage">
+          <strong>Drive</strong>
+        </button>
+        <button id="choose-stage-test" class="mode-card" type="button">
+          <img src="/assets/linear-stage-rotation-play-once.gif" alt="Stage test wizard">
+          <strong>Test</strong>
         </button>
       </div>
     </section>
@@ -83,8 +95,25 @@
       <form id="hardware-form"></form>
     </section>
     <section id="stage" class="stage-screen" hidden aria-labelledby="wizard-title">
-      <header class="topbar"><div><p class="eyebrow" id="step-label">STEP 1 / 5</p><h2 id="wizard-title">Stage setup</h2></div><div class="stage-top-actions"><output id="wizard-status" class="status-pill">READY</output><button id="stage-mode-menu" type="button">Výběr režimu</button></div></header>
+      <header class="topbar"><h2 id="wizard-title">Stage setup</h2></header>
       <div id="wizard" class="wizard-content"></div>
+    </section>
+    <section id="stage-drive" class="stage-drive-screen" hidden aria-labelledby="stage-drive-title">
+      <header class="hardware-heading"><h2 id="stage-drive-title">Drive</h2></header>
+      <div class="stage-drive-panel">
+        <output id="stage-position" class="stage-position" aria-label="Poloha stage">0.0 mm</output>
+        <div class="stage-track" aria-hidden="true"><span id="stage-track-position"></span></div>
+        <div class="stage-limit-indicators" aria-label="Limit switches">
+          <output id="stage-limit-left">LEFT LIMIT</output>
+          <output id="stage-limit-right">RIGHT LIMIT</output>
+        </div>
+        <div class="stage-drive-controls">
+          <button id="stage-drive-left" type="button" aria-label="Pohyb vlevo">←</button>
+          <button id="stage-drive-pause" type="button" aria-label="Pauza">Ⅱ</button>
+          <button id="stage-drive-right" type="button" aria-label="Pohyb vpravo">→</button>
+          <button id="stage-drive-zero" type="button">ZERO</button>
+        </div>
+      </div>
     </section>
     <nav aria-label="Navigace" class="rail">
       <button type="button" data-screen="operation" aria-pressed="true"><span class="icon tape" aria-hidden="true"></span>Ovládání</button>

@@ -96,7 +96,8 @@ class Hardware:
             pot = {"channel": "", "ohms": None, "gpio": None, "zero": None, "full": None} | cfg.get("pot", {})
             raw = self._raw(pot["channel"])
             switches = []
-            for limit in limits:
+            for index, limit in enumerate(limits):
+                limit = {"position": "Left" if index == 0 else "Right", **limit}
                 value = self.gpio(limit["chip"], limit["line"]) if limit["chip"] else None
                 switches.append({**limit, "level": value, "active": None if value is None
                                  else value == (1 if limit["contact"] == "NC" else 0)})
@@ -179,15 +180,20 @@ class Hardware:
                 if not isinstance(limits, list) or len(limits) != 2:
                     raise ValueError("Nastavte oba koncové spínače.")
                 clean = []
-                for item in limits:
+                for index, item in enumerate(limits):
                     if not isinstance(item, dict):
                         raise ValueError("Neplatný koncový spínač.")
                     chip, line, contact = (item.get(key) for key in ("chip", "line", "contact"))
+                    position = item.get("position")
                     if (not isinstance(chip, str) or (chip and not GPIO_CHIP.fullmatch(chip)) or
                             contact not in ("NO", "NC") or
+                            (position is not None and position not in ("Left", "Right")) or
                             (chip and (type(line) is not int or not 0 <= line <= 27))):
                         raise ValueError("Zvolte GPIO čip, offset 0–27 a typ kontaktu NO nebo NC.")
-                    clean.append({"chip": chip, "line": line if chip else "", "contact": contact})
+                    clean_item = {"chip": chip, "line": line if chip else "", "contact": contact}
+                    if position is not None:
+                        clean_item["position"] = position
+                    clean.append(clean_item)
                 if clean[0]["chip"] and (clean[0]["chip"], clean[0]["line"]) == (clean[1]["chip"], clean[1]["line"]):
                     raise ValueError("Každý spínač musí mít vlastní GPIO.")
                 channel, ohms, gpio = body.get("channel"), body.get("ohms"), body.get("gpio")
